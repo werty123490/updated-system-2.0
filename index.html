@@ -520,23 +520,23 @@ var reviewLink = "https://search.google.com/local/writereview?placeid=ChIJQ8Mb-v
 var activeCat  = "all";
 
 // ── ANALYTICS TRACKING ENGINE ─────────────────────────────
-const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz_fc8FA0GFavKE9HXOQrXe__zYB2alV1LPCU5IDesiLCcBbZ24LzNIcVdWGPjXkiOM/exec"; 
-const SHOP_ID = "shubham_sigra_01"; 
+var WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz_fc8FA0GFavKE9HXOQrXe__zYB2alV1LPCU5IDesiLCcBbZ24LzNIcVdWGPjXkiOM/exec";
+var SHOP_ID = "shubham_sigra_01";
 
-function trackEvent(eventName, eventData = {}) {
-  const payload = {
+function trackEvent(eventName, eventData) {
+  eventData = eventData || {};
+  var payload = Object.assign({
     shop_id: SHOP_ID,
     event: eventName,
-    timestamp: new Date().toISOString(),
-    ...eventData
-  };
+    timestamp: new Date().toISOString()
+  }, eventData);
 
   fetch(WEBHOOK_URL, {
     method: "POST",
-    mode: "no-cors", // Crucial for Apps Script
+    mode: "no-cors",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
-  }).catch(err => console.log("Analytics ping silent fail"));
+  }).catch(function(err) { console.log("Analytics ping silent fail"); });
 }
 
 // ════════════════════════════════════════════════════════
@@ -1087,7 +1087,7 @@ function selectCat(btn) {
   document.getElementById('cardWrap').style.background =
     'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, ' + accent + ' 40%, rgba(255,255,255,0.12) 100%)';
 
-  // NEW: Track the category click
+  // ── TRACKING: Category click ──
   trackEvent("category_click", { category: activeCat });
 
   refreshReview();
@@ -1109,11 +1109,11 @@ function copyAndGo() {
 
   if (window.triggerBurst) window.triggerBurst();
 
-  // NEW: Detect language and track conversion
+  // ── TRACKING: Detect language and track conversion ──
   var isHinglish = /(mein|aur|hai|liya|ke|saath|ki|ko)/i.test(currentReview);
   var language = isHinglish ? "Hinglish" : "English";
 
-  trackEvent("copy_and_post", { 
+  trackEvent("copy_and_post", {
     category: activeCat,
     language: language,
     review_length: currentReview.length
@@ -1125,7 +1125,6 @@ function copyAndGo() {
     document.getElementById("hint").textContent = "Paste it in the review box on Google. \uD83D\uDCF1";
     setTimeout(function() { window.open(reviewLink, "_blank"); }, 900);
   }
-  
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(currentReview).then(afterCopy).catch(fallback);
   } else { fallback(); }
@@ -1142,11 +1141,11 @@ function copyAndGo() {
   }
 }
 
-window.addEventListener("DOMContentLoaded", function() { 
-  displayReview(false); 
-  // NEW: Track initial page load (QR Scan)
-  trackEvent("qr_scan", { 
-    user_agent: navigator.userAgent 
+// ── TRACKING: QR Scan (Page Load) ──
+window.addEventListener("DOMContentLoaded", function() {
+  displayReview(false);
+  trackEvent("qr_scan", {
+    user_agent: navigator.userAgent
   });
 });
 
